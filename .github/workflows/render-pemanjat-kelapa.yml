@@ -29,7 +29,7 @@ jobs:
           VIDEO: 32_pemanjat_kelapa
         run: |
           mkdir -p out
-          npx remotion render src/index.ts Main out/pemanjat-kelapa-test.mp4 --frames=160-176 --codec=h264 --crf=16 --concurrency=4
+          npx remotion render src/index.ts Video out/pemanjat-kelapa-test.mp4 --frames=160-176 --codec=h264 --crf=16 --concurrency=4
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
@@ -72,7 +72,7 @@ jobs:
           VIDEO: 32_pemanjat_kelapa
         run: |
           mkdir -p out
-          npx remotion render src/index.ts Main out/pemanjat-kelapa-${{ matrix.chunk }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=16 --concurrency=4
+          npx remotion render src/index.ts Video out/pemanjat-kelapa-${{ matrix.chunk }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=16 --concurrency=4
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
