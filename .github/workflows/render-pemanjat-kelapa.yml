@@ -1,0 +1,81 @@
+name: Render pemanjat-kelapa
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test (dissolve frames) or full (12 chunks)"
+        type: choice
+        options: [test, full]
+        default: test
+
+jobs:
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Chrome Headless Shell
+        run: npx remotion browser ensure
+      - name: Test render dissolve frames 160-176
+        env:
+          VIDEO: 32_pemanjat_kelapa
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Main out/pemanjat-kelapa-test.mp4 --frames=160-176 --codec=h264 --crf=16 --concurrency=4
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pemanjat-kelapa-test
+          path: out/pemanjat-kelapa-test.mp4
+          retention-days: 7
+
+  chunk:
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chunk: c01, frames: "0-143" }
+          - { chunk: c02, frames: "144-287" }
+          - { chunk: c03, frames: "288-431" }
+          - { chunk: c04, frames: "432-575" }
+          - { chunk: c05, frames: "576-719" }
+          - { chunk: c06, frames: "720-863" }
+          - { chunk: c07, frames: "864-1007" }
+          - { chunk: c08, frames: "1008-1151" }
+          - { chunk: c09, frames: "1152-1295" }
+          - { chunk: c10, frames: "1296-1439" }
+          - { chunk: c11, frames: "1440-1583" }
+          - { chunk: c12, frames: "1584-1720" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Chrome Headless Shell
+        run: npx remotion browser ensure
+      - name: Render chunk ${{ matrix.chunk }} frames ${{ matrix.frames }}
+        env:
+          VIDEO: 32_pemanjat_kelapa
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Main out/pemanjat-kelapa-${{ matrix.chunk }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=16 --concurrency=4
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pemanjat-kelapa-${{ matrix.chunk }}
+          path: out/pemanjat-kelapa-${{ matrix.chunk }}.mp4
+          retention-days: 7
